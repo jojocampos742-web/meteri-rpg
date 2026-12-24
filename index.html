@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meteri: RPG de planetas</title>
+<style>
+body{margin:0;background:#171240;color:#f3efff;font:15px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:14px}
+section{background:#251d5c;border-radius:14px;padding:14px;margin:10px 0}
+input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid #8c7ee0;background:#171240;color:inherit;margin:3px;max-width:100%}
+button{background:#ffcf4a;color:#241a00;border:0;font-weight:700;cursor:pointer}
+#ceu{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-end}
+.p{text-align:center;font-size:13px}.p i{display:block;margin:auto;border-radius:50%;box-shadow:inset -12px -10px 0 #0005}
+.bate{animation:b .5s 3}@keyframes b{50%{transform:translateX(14px) scale(1.2)}}
+label{display:inline-block}label input{width:90px}[hidden]{display:none}
+</style></head><body><main>
+<h1>🪐 Meteri</h1>
+<section id="login"><input id="nome" placeholder="Nome do planeta (só no cadastro)" maxlength="20">
+<input id="email" type="email" placeholder="E-mail"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><br>
+<button onclick="entrar()">Entrar</button><button onclick="criar()">Criar conta</button></section>
+<p id="msg" role="status"></p>
+<div id="jogo" hidden>
+<section><h2 id="eu"></h2><button onclick="jogar('coletar')">☄️ Coletar meteri</button><button onclick="jogar('crescer')">🌱 Crescer (20 meteri)</button><button onclick="jogar('viajar')">🚀 Viajar (pode colidir)</button><button onclick="db.auth.signOut().then(()=>location.reload())">Sair</button><p id="evento"></p></section>
+<section id="ceu"></section>
+<section id="adm" hidden></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// COLE AQUI os dados do seu projeto. Use a chave pública (publishable/anon), NUNCA a secret/service_role.
+const URL_SB='https://SEU-PROJETO.supabase.co', CHAVE='SUA_CHAVE_PUBLICA';
+const $=i=>document.getElementById(i), msg=t=>$('msg').textContent=t;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const db=supabase.createClient(URL_SB,CHAVE);
+let eu,todos=[],mundo,ligado=false;
+async function entrar(){const{error}=await db.auth.signInWithPassword({email:$('email').value,password:$('senha').value});if(error)return msg(error.message);iniciar()}
+async function criar(){const{data,error}=await db.auth.signUp({email:$('email').value,password:$('senha').value,options:{data:{nome:$('nome').value||'Planeta'}}});if(error)return msg(error.message);data.session?iniciar():msg('Confirme o e-mail e depois clique em Entrar.')}
+async function iniciar(){
+  const{data}=await db.auth.getSession();if(!data.session)return;
+  await carregar(data.session.user.id);if(!eu)return;
+  $('login').hidden=true;$('jogo').hidden=false;
+  if(eu.admin)painel();
+  if(!ligado){ligado=true;setInterval(()=>carregar(eu.id),5000)}
+}
+async function carregar(id){
+  const a=await db.from('jogadores').select('*').order('crescimento',{ascending:false});
+  const b=await db.from('mundo').select('*').single();
+  if(a.error||b.error)return msg((a.error||b.error).message);
+  const antes=eu?.aviso;todos=a.data;mundo=b.data;eu=todos.find(j=>j.id===id);
+  $('eu').textContent=`${eu.nome} · ${eu.meteri} meteri · crescimento ${eu.crescimento}`;
+  $('evento').textContent=new Date(mundo.ev_ate)>new Date()?`✨ ${mundo.evento}: meteri ${mundo.ev_meteri}x, crescimento ${mundo.ev_cresc}x`:'';
+  const bateu=eu.aviso!==antes&&eu.aviso.startsWith('💥');if(bateu)msg(eu.aviso);
+  $('ceu').innerHTML=todos.map((j,i)=>{const d=Math.min(140,20+Math.sqrt(j.crescimento)*3);return `<div class="p ${bateu&&j.id===id?'bate':''}"><i style="width:${d}px;height:${d}px;background:hsl(${i*67},70%,60%)"></i>${esc(j.nome)}<br>${j.crescimento}</div>`}).join('');
+}
+async function jogar(acao){const{data,error}=await db.rpc('jogar',{acao});msg(error?error.message:data);carregar(eu.id)}
+
+const campo=(id,rot,v,tipo='number')=>`<label>${rot} <input id="${id}" type="${tipo}" step="any" value="${esc(v??'')}"></label>`;
+const opcoes=()=>todos.map(j=>`<option value="${j.id}">${esc(j.nome)}</option>`).join('');
+function painel(){
+  $('adm').hidden=false;
+  $('adm').innerHTML=`<h2>👑 ADM Abuse</h2>
+  <h3>Mundo inteiro</h3>${campo('wm','Meteri x',mundo.mult_meteri)}${campo('wc','Crescimento x',mundo.mult_cresc)}${campo('wch','Colisão %',mundo.chance)}<button onclick="salvarMundo()">Salvar mundo</button>
+  <h3>Evento</h3>${campo('en','Nome','Chuva de meteoros','text')}${campo('em','Meteri x',2)}${campo('ec','Crescimento x',2)}${campo('et','Minutos',10)}<button onclick="evento()">Começar evento</button>
+  <h3>Presente para todos</h3>${campo('gm','Meteri',100)}${campo('gc','Crescimento',0)}<button onclick="presente()">Dar</button>
+  <h3>Um jogador (você também)</h3><select id="alvo" onchange="ficha()">${opcoes()}</select><div id="ficha"></div>
+  <h3>Forçar colisão</h3><select id="c1">${opcoes()}</select><select id="c2">${opcoes()}</select><button onclick="forcar()">💥 Colidir</button>`;
+  $('alvo').value=eu.id;ficha();
+}
+function ficha(){const j=todos.find(x=>x.id===$('alvo').value);
+  $('ficha').innerHTML=campo('jn','Nome',j.nome,'text')+campo('jm','Meteri',j.meteri)+campo('jc','Crescimento',j.crescimento)+campo('jmm','Meteri x',j.mult_meteri)+campo('jmc','Crescimento x',j.mult_cresc)+campo('jch','Colisão % (vazio = mundo)',j.chance)+'<button onclick="salvarJogador()">Salvar jogador</button>'}
+async function feito(r){msg(r.error?r.error.message:'Feito!');await carregar(eu.id)}
+const n=i=>Number($(i).value);
+const salvarMundo=async()=>feito(await db.from('mundo').update({mult_meteri:n('wm'),mult_cresc:n('wc'),chance:n('wch')}).eq('id',1));
+const evento=async()=>feito(await db.from('mundo').update({evento:$('en').value,ev_meteri:n('em'),ev_cresc:n('ec'),ev_ate:new Date(Date.now()+n('et')*60000).toISOString()}).eq('id',1));
+const presente=async()=>feito(await db.rpc('adm_presente',{m:n('gm'),c:n('gc')}));
+const salvarJogador=async()=>feito(await db.from('jogadores').update({nome:$('jn').value,meteri:n('jm'),crescimento:n('jc'),mult_meteri:n('jmm'),mult_cresc:n('jmc'),chance:$('jch').value===''?null:n('jch')}).eq('id',$('alvo').value));
+const forcar=async()=>feito(await db.rpc('adm_colidir',{a:$('c1').value,b:$('c2').value}));
+iniciar();
+</script></body></html>
