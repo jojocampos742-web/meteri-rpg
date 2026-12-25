@@ -1,108 +1,66 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meteri: RPG de planetas</title>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEBULA — Planetary Chaos</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;min-height:100vh;color:#eef0ff;font:15px system-ui,sans-serif;background:radial-gradient(ellipse at 15% 10%,#3b1d6e99,transparent 55%),radial-gradient(ellipse at 90% 80%,#0d5a7a88,transparent 55%),#05040f fixed}
-#estrelas{position:fixed;inset:0;z-index:-1}main{max-width:1000px;margin:auto;padding:16px}h1{font-size:34px;text-shadow:0 0 18px #9b7bff}
-section{background:#14113399;border:1px solid #8c7ee055;border-radius:18px;padding:16px;margin:12px 0;backdrop-filter:blur(4px)}
-input,select,button{font:inherit;padding:9px 12px;border-radius:99px;border:1px solid #8c7ee0;background:#0c0a22;color:inherit;margin:3px;max-width:100%}
-button{background:linear-gradient(135deg,#ffd76a,#ff8f5a);color:#241000;border:0;font-weight:700;cursor:pointer}
-#ceu{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-items:center;min-height:240px;background:none}
-.p{text-align:center;font-size:13px;animation:boia 6s ease-in-out infinite}.p i{display:block;margin:10px auto;border-radius:50%;position:relative}
-.anel i:after{content:'';position:absolute;inset:38% -30%;border:4px solid #ffe3a8aa;border-radius:50%;transform:rotate(-18deg)}
-.eu{font-weight:800;color:#ffd76a}@keyframes boia{50%{transform:translateY(-10px)}}
-.bate{animation:b .5s 3}@keyframes b{50%{transform:translateX(14px) scale(1.2)}}
-#fx{position:fixed;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:800;opacity:0;text-shadow:0 0 8px #000,0 0 16px #000}
-#fx.on{animation:fx 4s}@keyframes fx{10%,75%{opacity:1}}
-.galaxias{background:radial-gradient(circle at 30% 50%,#b06cffcc,transparent 40%),radial-gradient(circle at 70% 50%,#4fd8ffcc,transparent 40%)}
-.ton618,.phoenix{background:radial-gradient(circle,#000 0 17%,#ffb347 19%,#ff4d2e88 28%,#000d 60%)}
-.solar{background:radial-gradient(circle,#fff,#ffd23f 25%,#ff5a1fcc 55%,transparent 80%)}
-.cometa,.nebulosa,.alinhamento{background:radial-gradient(circle,#39e6b5aa,#6a5cff55 50%,transparent 75%)}
-label{display:inline-block}label input{width:100px}[hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.p,.bate{animation:none}}
-</style></head><body><canvas id="estrelas"></canvas><div id="fx" role="status"></div><main>
-<h1>🪐 Meteri</h1>
-<section id="login"><input id="usuario" placeholder="Usuário" maxlength="20" autocomplete="username"><input id="senha" type="password" placeholder="Senha (6 ou mais)"><br>
-<button onclick="entrar()">Entrar</button><button onclick="criar()">Criar conta</button></section>
-<p id="msg" role="status"></p>
-<div id="jogo" hidden>
-<section><h2 id="eu"></h2><button onclick="jogar('coletar')">☄️ Coletar meteri</button><button onclick="jogar('crescer')">🌱 Crescer (20 meteri)</button><button onclick="jogar('viajar')">🚀 Viajar (pode colidir)</button><button onclick="db.auth.signOut().then(()=>location.reload())">Sair</button><p id="evento"></p></section>
-<section id="ceu"></section>
-<section id="adm" hidden></section>
-</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+:root{--bg:#080a16;--panel:#12172b;--panel2:#171d35;--line:#2b3456;--purple:#a17aff;--blue:#55d5ff;--muted:#969dbb;--green:#68e0b8;--gold:#ffd477;--red:#ff879d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#282052 0,transparent 42%),radial-gradient(ellipse at 0% 90%,#102d48 0,transparent 35%),var(--bg);color:#f5f4ff;font-family:Inter,Arial;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted);line-height:1.55}.eyebrow{font:10px Orbitron;letter-spacing:2px;color:var(--blue)}h1,h2,h3{font-family:Orbitron,Inter,sans-serif}h1{font-size:clamp(27px,4vw,43px)}em{color:var(--purple);font-style:normal}.btn{border:0;border-radius:9px;padding:12px 16px;color:#fff;background:linear-gradient(110deg,#7954d8,#368bc9);font:700 10px Orbitron;letter-spacing:1px}.btn2{border:1px solid #51487c;background:#252344;color:white;border-radius:9px;padding:11px 14px;font:600 10px Orbitron}.field{display:block;color:#bbc0d8;font-size:12px;margin:14px 0}.field input,.field select{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#090e20;color:#fff;outline:none}.field input:focus,.field select:focus{border-color:var(--purple)}.auth{max-width:480px;margin:5vh auto;padding:30px;background:#111629ed;border:1px solid var(--line);border-radius:20px;box-shadow:0 25px 90px #0009}.brand{font:700 14px Orbitron;letter-spacing:3px;color:#fff}.brand span{color:var(--blue)}.auth h1{font-size:26px}.tabs{display:flex;gap:8px;margin:22px 0}.tabs button{flex:1}.tabs .active{background:#39315f}.msg{min-height:18px;font-size:12px;color:var(--blue);line-height:1.5}.layout{min-height:100vh;display:grid;grid-template-columns:220px 1fr}.side{background:#0b0e1cef;border-right:1px solid var(--line);padding:22px;display:flex;flex-direction:column}.side nav{display:grid;gap:7px;margin-top:35px}.nav{border:0;background:transparent;color:#aeb3cc;text-align:left;padding:13px;border-radius:9px}.nav.active,.nav:hover{background:#252143;color:#fff}.side-bottom{margin-top:auto}.main{padding:24px 4%;min-width:0;max-width:1500px;width:100%;margin:auto}.top{min-height:65px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:24px;gap:12px}.top h2{font-size:18px;margin:5px 0}.user{font-size:12px;text-align:right}.hero,.panel,.stat,.planetcard{background:linear-gradient(145deg,#171b32,#101426);border:1px solid var(--line);border-radius:15px;padding:21px}.hero{display:flex;align-items:center;justify-content:space-between;min-height:190px;background:linear-gradient(110deg,#1b1836,#111a2d)}.hero h1{font-size:clamp(27px,4vw,40px);margin:10px 0}.orb{width:135px;height:135px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d4fff4,#60a9c7 35%,#6947a5 70%,#12172f);box-shadow:inset -18px -10px 24px #080b19,0 0 42px #8063ff88}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.stat small{color:var(--muted);font:9px Orbitron;letter-spacing:1px}.stat strong{display:block;font:700 23px Orbitron;margin-top:12px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.planetvisual{height:185px;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse,#29234f88,transparent 70%)}.planetvisual .orb{width:125px;height:125px}.ring{position:absolute;width:220px;height:58px;border:4px solid #9c8bdf99;border-left-color:#d6c5ff;border-radius:50%;transform:rotate(-18deg);filter:drop-shadow(0 0 6px #9b6cff88)}.event{border-bottom:1px solid #303650;padding:13px 0;font-size:12px}.event small{display:block;color:var(--muted);margin-top:5px}.upgrade{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #303650;padding:14px 0;font-size:12px}.upgrade small{display:block;color:var(--muted);margin-top:4px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.planetcard{text-align:center}.planetcard .orb{width:65px;height:65px;margin:auto}.planetcard h3{font-size:13px}.planetcard small{color:var(--muted)}.admin{display:grid;grid-template-columns:1fr 1fr;gap:14px}.admin label{display:block;font-size:12px;color:#b9bdd1;margin:13px 0}.range{display:flex;align-items:center;gap:10px;margin-top:8px}.range input{flex:1;accent-color:var(--purple)}.range b{min-width:40px;color:var(--blue);font:12px Orbitron}.wide{grid-column:1/-1}.quick{display:flex;gap:9px;flex-wrap:wrap}.badge{display:inline-block;color:var(--gold);border:1px solid #80613d;padding:8px 11px;border-radius:8px;font:9px Orbitron}.toast{position:fixed;right:18px;top:18px;background:#202849;border:1px solid #5467a1;border-radius:9px;padding:13px 17px;display:none;z-index:5;font-size:12px;max-width:min(90vw,420px)}.small{font-size:11px}.danger{color:var(--red)}.invitebox{border:1px solid #51487c;background:#17172d;padding:12px;border-radius:10px;margin:12px 0}.code{font:700 18px Orbitron;color:var(--green);letter-spacing:2px;word-break:break-all}.status{font-size:11px;color:var(--green)}
+@media(max-width:760px){.layout{display:block}.side{padding:12px}.side nav{display:flex;overflow:auto;margin-top:12px}.nav{white-space:nowrap;padding:10px}.side-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}.main{padding:15px 12px}.stats{grid-template-columns:1fr 1fr}.cols,.admin{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.hero{padding:17px}.orb{width:90px;height:90px}.wide{grid-column:auto}.top{height:auto;min-height:58px;padding-bottom:12px}.upgrade{flex-wrap:wrap}.upgrade button{margin-left:auto}}
+</style></head>
+<body>
+<div id="auth" class="auth">
+ <div class="brand">NEBULA <span>✦</span> PLANETARY CHAOS</div><p class="eyebrow">UNIVERSO PARTILHADO • ONLINE</p>
+ <div class="tabs"><button class="btn active" id="loginTab" type="button">ENTRAR</button><button class="btn2" id="registerTab" type="button">CRIAR CONTA</button></div>
+ <form id="loginForm"><h1>Entrar no universo</h1><label class="field">Email<input id="loginEmail" type="email" autocomplete="username" required placeholder="email@exemplo.com"></label><label class="field">Palavra-passe<input id="loginPass" type="password" autocomplete="current-password" required></label><button class="btn" style="width:100%">ENTRAR ↗</button></form>
+ <form id="registerForm" class="hidden"><h1>Criar explorador</h1><label class="field">Nome de jogador<input id="regName" maxlength="24" minlength="2" required placeholder="Nome público"></label><label class="field">Email<input id="regEmail" type="email" required placeholder="email@exemplo.com"></label><label class="field">Palavra-passe<input id="regPass" type="password" minlength="8" required></label><label class="field">Código de convite<input id="inviteCode" placeholder="Ex.: A1B2C3D4E5 (deixa vazio só para configurar o ADMIN)"></label><button class="btn" style="width:100%">CRIAR CONTA ↗</button></form>
+ <p id="authMsg" class="msg"></p><p class="muted small">O NEBULA é um universo privado. É necessário um convite válido para entrar. As contas são geridas pelo Supabase.</p>
+</div>
+<div id="game" class="layout hidden">
+ <aside class="side"><div class="brand">NEBULA <span>✦</span></div><nav><button class="nav active" data-page="overview">◈ Visão geral</button><button class="nav" data-page="planet">◎ O meu planeta</button><button class="nav" data-page="universe">✧ Universo</button><button class="nav" data-page="events">☄ Eventos</button><button class="nav hidden" id="adminNav" data-page="admin">⌘ Admin Control</button></nav><div class="side-bottom"><p class="eyebrow">ONLINE • SUPABASE</p><button class="btn2" id="logout">Terminar sessão</button></div></aside>
+ <main class="main"><header class="top"><div><div class="eyebrow" id="sectionLabel">CENTRO DE COMANDO</div><h2 id="pageTitle">Visão geral</h2></div><div class="user">✦ <b id="topMeteri">0</b> METERI &nbsp; <span id="who">Explorador</span></div></header>
+ <section id="overview"><div class="hero"><div><div class="eyebrow">RELATÓRIO PLANETÁRIO</div><h1>O teu universo<br><em>está a evoluir.</em></h1><p class="muted">Desenvolve o teu mundo e observa o caos cósmico.</p><span class="status">● LIGADO AO UNIVERSO PARTILHADO</span></div><div class="orb"></div></div><div class="stats"><div class="stat"><small>METERI</small><strong id="mStat">0</strong></div><div class="stat"><small>CRESCIMENTO/H</small><strong id="gStat">0</strong></div><div class="stat"><small>NÍVEL</small><strong id="lStat">1</strong></div><div class="stat"><small>ESTABILIDADE</small><strong id="sStat">100%</strong></div></div><div class="cols"><article class="panel"><div class="eyebrow">O TEU MUNDO</div><h3 id="planetName">Planeta</h3><div class="planetvisual"><div class="orb"></div><div class="ring"></div></div><p class="muted" id="planetType"></p></article><article class="panel"><div class="eyebrow">ATIVIDADE RECENTE</div><h3>Eventos</h3><div id="recentEvents"></div></article></div></section>
+ <section id="planet" class="hidden"><div class="eyebrow">GESTÃO PLANETÁRIA</div><h1>O teu <em>planeta.</em></h1><div class="cols"><article class="panel"><div class="planetvisual"><div class="orb"></div><div class="ring"></div></div><h3 id="detailName"></h3><p class="muted" id="planetFacts"></p></article><article class="panel"><div class="eyebrow">CENTRO DE MELHORIAS</div><h3>Desenvolvimento</h3><div class="upgrade"><div>Infraestrutura<small>+0.5 crescimento/h</small></div><b>100 ✦</b><button class="btn" data-up="infrastructure">Comprar</button></div><div class="upgrade"><div>Investigação<small>+1.2 crescimento/h</small></div><b>250 ✦</b><button class="btn" data-up="research">Comprar</button></div><div class="upgrade"><div>Reator orbital<small>+2.5 crescimento/h</small></div><b>500 ✦</b><button class="btn" data-up="reactor">Comprar</button></div></article></div></section>
+ <section id="universe" class="hidden"><div class="eyebrow">MAPA GALÁCTICO</div><h1>O <em>universo.</em></h1><p class="muted">Planetas de todos os exploradores aprovados. As posições determinam quais podem ser afetados por anomalias próximas.</p><div id="planetList" class="grid3"></div></section>
+ <section id="events" class="hidden"><div class="eyebrow">OBSERVATÓRIO CÓSMICO</div><h1>Eventos do <em>universo.</em></h1><article class="panel" id="eventFeed"></article></section>
+ <section id="admin" class="hidden"><div class="eyebrow">ROOT ACCESS</div><h1>ADMIN <em>CONTROL.</em></h1><div class="admin"><article class="panel"><h3>Multiplicadores globais</h3><label>METERI <div class="range"><input id="gm" type="range" min="1" max="10" step=".5" value="1"><b id="gmv">1x</b></div></label><label>Crescimento <div class="range"><input id="gg" type="range" min="1" max="10" step=".5" value="1"><b id="ggv">1x</b></div></label><button class="btn" id="saveGlobal">APLICAR A TODOS</button></article>
+ <article class="panel"><h3>Lançar evento</h3><label class="field">Nome<input id="evName" maxlength="80"></label><label class="field">Descrição<input id="evDesc" maxlength="500"></label><label class="field">Tipo<select id="evType"><option value="phenomenon">Fenómeno cósmico</option><option value="bonus">Bónus</option><option value="danger">Perigo espacial</option><option value="discovery">Descoberta</option><option value="collision">Colisão planetária</option></select></label><label class="field">Alcance<select id="evScope"><option value="global">Mundial</option><option value="nearby">Planetas próximos</option></select></label><button class="btn" id="launch">LANÇAR EVENTO</button></article>
+ <article class="panel"><h3>Probabilidades</h3><label>Chance de colisão <div class="range"><input id="collision" type="range" min="0" max="100" value="5"><b id="collisionV">5%</b></div></label><label>Chance de evento positivo <div class="range"><input id="bonus" type="range" min="0" max="100" value="15"><b id="bonusV">15%</b></div></label><button class="btn" id="saveChances">GUARDAR</button></article>
+ <article class="panel"><h3>ADMIN ABUSE — individual</h3><label class="field">Jogador<select id="target"></select></label><label>METERI <div class="range"><input id="lm" type="range" min="1" max="20" step=".5" value="2"><b id="lmv">2x</b></div></label><label>Crescimento <div class="range"><input id="lg" type="range" min="1" max="20" step=".5" value="2"><b id="lgv">2x</b></div></label><button class="btn" id="saveLocal">APLICAR BOOST</button></article>
+ <article class="panel wide"><h3>Convites de explorador</h3><p class="muted small">Cada código só pode ser utilizado uma vez. Partilha-o apenas com quem queres convidar.</p><button class="btn" id="makeInvite">GERAR CONVITE</button><div id="inviteResult"></div></article>
+ <article class="panel wide"><h3>Comandos rápidos</h3><div class="quick"><button class="btn2" id="double">2X GLOBAL</button><button class="btn2" id="reset">REPOR BOOSTS</button><button class="btn2" id="gift">DAR 500 METERI A TODOS</button><button class="btn2" id="forceCollision">FORÇAR COLISÃO (EVENTO)</button></div></article></div><p id="adminMsg" class="msg"></p></section>
+ </main></div><div id="toast" class="toast"></div>
 <script>
-// COLE AQUI os dados do seu projeto. Use a chave pública (publishable/anon), NUNCA a secret/service_role.
-const URL_SB='https://zrhgfytzomjroswuqxhn.supabase.co', CHAVE='sb_publishable_9iikbqXLPB1mxJmE_L7ZGQ_5xjRyLlz';
-const $=i=>document.getElementById(i), msg=t=>$('msg').textContent=t;
-const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const db=supabase.createClient(URL_SB,CHAVE);
-let eu,todos=[],mundo,ligado=false;
-const REGIOES=['Via Láctea','Andrômeda','Sombrero'];
-const EVENTOS={galaxias:'🌌 Colisão de galáxias',ton618:'🕳️ Buraco negro TON 618',phoenix:'🕳️ Buraco negro Phoenix A',solar:'☀️ Explosão solar',cometa:'☄️ Cometa de ouro (+200 meteri)',nebulosa:'✨ Nebulosa fértil (+20% crescimento)',alinhamento:'🪐 Alinhamento (2x por 10 min)'};
-let visto=null;
-function efeito(){
-  if(visto!==null&&mundo.efeito_em!==visto&&EVENTOS[mundo.efeito]){const f=$('fx');f.className='';f.offsetWidth;f.textContent=EVENTOS[mundo.efeito];f.className='on '+mundo.efeito}
-  visto=mundo.efeito_em??null;
-}
-const desastre=async t=>feito(await db.rpc('adm_evento',{tipo:t,r:n('reg')}));
-const tela=$('estrelas');
-function ceu(){tela.width=innerWidth;tela.height=innerHeight;const c=tela.getContext('2d');for(let i=0;i<260;i++){c.fillStyle=`rgba(255,255,255,${Math.random()})`;c.fillRect(Math.random()*tela.width,Math.random()*tela.height,i%20?1:3,i%20?1:3)}}
-ceu();onresize=ceu;
-const traduz=e=>{const t=e.message||'';
-  if(/fetch/i.test(t))return 'Sem conexão com o Supabase. Confira a URL e a chave.';
-  if(/api key/i.test(t))return 'Chave errada. Cole a chave publishable no index.html.';
-  if(/after \d+ seconds|rate limit/i.test(t))return 'Muitas tentativas. Espere um minuto e tente de novo.';
-  if(/invalid login/i.test(t))return 'Usuário ou senha errados.';
-  if(/already registered/i.test(t))return 'Esse usuário já existe. Clique em Entrar.';
-  if(/not confirmed/i.test(t))return 'Desligue "Confirm email" no Supabase.';
-  if(/at least 6/i.test(t))return 'A senha precisa de 6 ou mais caracteres.';
-  return 'Erro: '+t};
-function dados(){const u=$('usuario').value.trim().toLowerCase();
-  if(!/^[a-z0-9_]{3,20}$/.test(u)){msg('Usuário: 3 a 20 letras sem acento, números ou _');return null}
-  return{email:u+'@meteri.game',password:$('senha').value,u}}
-async function entrar(){const d=dados();if(!d)return;const{error}=await db.auth.signInWithPassword({email:d.email,password:d.password});if(error)return msg(traduz(error));msg('');iniciar()}
-async function criar(){const d=dados();if(!d)return;const{data,error}=await db.auth.signUp({email:d.email,password:d.password,options:{data:{nome:d.u}}});if(error)return msg(traduz(error));data.session?(msg('Conta criada!'),iniciar()):msg('Desligue "Confirm email" no Supabase e crie com outro usuário.')}
-async function iniciar(){
-  const{data}=await db.auth.getSession();if(!data.session)return;
-  await carregar(data.session.user.id);if(!eu)return;
-  $('login').hidden=true;$('jogo').hidden=false;
-  if(eu.admin)painel();
-  if(!ligado){ligado=true;setInterval(()=>carregar(eu.id),5000)}
-}
-async function carregar(id){
-  const a=await db.from('jogadores').select('*').order('crescimento',{ascending:false});
-  const b=await db.from('mundo').select('*').single();
-  if(a.error||b.error)return msg((a.error||b.error).message);
-  const antes=eu?.aviso;todos=a.data;mundo=b.data;eu=todos.find(j=>j.id===id);
-  $('eu').textContent=`${eu.nome} (${REGIOES[eu.regiao-1]??'?'}) · ${eu.meteri} meteri · crescimento ${eu.crescimento}`;
-  $('evento').textContent=new Date(mundo.ev_ate)>new Date()?`✨ ${mundo.evento}: meteri ${mundo.ev_meteri}x, crescimento ${mundo.ev_cresc}x`:'';
-  efeito();
-  const bateu=eu.aviso!==antes&&eu.aviso.startsWith('💥');if(bateu)msg(eu.aviso);
-  $('ceu').innerHTML=todos.map((j,i)=>{const d=Math.min(150,30+Math.sqrt(j.crescimento)*3),c=i*67%360;return `<div class="p ${i%3==1?'anel':''} ${j.id===id?'eu':''} ${bateu&&j.id===id?'bate':''}" style="animation-delay:-${i}s"><i style="width:${d}px;height:${d}px;background:radial-gradient(circle at 30% 30%,hsl(${c},90%,82%),hsl(${c},70%,52%) 40%,hsl(${c+40},70%,14%));box-shadow:0 0 26px hsl(${c},80%,55%)"></i>${esc(j.nome)}<br>${j.crescimento} · ${REGIOES[j.regiao-1]??''}</div>`}).join('');
-}
-async function jogar(acao){const{data,error}=await db.rpc('jogar',{acao});msg(error?error.message:data);carregar(eu.id)}
-
-const campo=(id,rot,v,tipo='number')=>`<label>${rot} <input id="${id}" type="${tipo}" step="any" value="${esc(v??'')}"></label>`;
-const opcoes=()=>todos.map(j=>`<option value="${j.id}">${esc(j.nome)}</option>`).join('');
-function painel(){
-  $('adm').hidden=false;
-  $('adm').innerHTML=`<h2>👑 ADM Abuse</h2>
-  <h3>Mundo inteiro</h3>${campo('wm','Meteri x',mundo.mult_meteri)}${campo('wc','Crescimento x',mundo.mult_cresc)}${campo('wch','Colisão %',mundo.chance)}<button onclick="salvarMundo()">Salvar mundo</button>
-  <h3>Evento</h3>${campo('en','Nome','Chuva de meteoros','text')}${campo('em','Meteri x',2)}${campo('ec','Crescimento x',2)}${campo('et','Minutos',10)}<button onclick="evento()">Começar evento</button>
-  <h3>Eventos cósmicos</h3><select id="reg">${REGIOES.map((r,i)=>`<option value="${i+1}">Galáxias atingem: ${r}</option>`).join('')}</select><br>${Object.entries(EVENTOS).map(([k,v])=>`<button onclick="desastre('${k}')">${v}</button>`).join('')}
-  <h3>Presente para todos</h3>${campo('gm','Meteri',100)}${campo('gc','Crescimento',0)}<button onclick="presente()">Dar</button>
-  <h3>Um jogador (você também)</h3><select id="alvo" onchange="ficha()">${opcoes()}</select><div id="ficha"></div>
-  <h3>Forçar colisão</h3><select id="c1">${opcoes()}</select><select id="c2">${opcoes()}</select><button onclick="forcar()">💥 Colidir</button>`;
-  $('alvo').value=eu.id;ficha();
-}
-function ficha(){const j=todos.find(x=>x.id===$('alvo').value);
-  $('ficha').innerHTML=campo('jn','Nome',j.nome,'text')+campo('jm','Meteri',j.meteri)+campo('jc','Crescimento',j.crescimento)+campo('jmm','Meteri x',j.mult_meteri)+campo('jmc','Crescimento x',j.mult_cresc)+campo('jch','Colisão % (vazio = mundo)',j.chance)+'<button onclick="salvarJogador()">Salvar jogador</button>'}
-async function feito(r){msg(r.error?r.error.message:'Feito!');await carregar(eu.id)}
-const n=i=>Number($(i).value);
-const salvarMundo=async()=>feito(await db.from('mundo').update({mult_meteri:n('wm'),mult_cresc:n('wc'),chance:n('wch')}).eq('id',1));
-const evento=async()=>feito(await db.from('mundo').update({evento:$('en').value,ev_meteri:n('em'),ev_cresc:n('ec'),ev_ate:new Date(Date.now()+n('et')*60000).toISOString()}).eq('id',1));
-const presente=async()=>feito(await db.rpc('adm_presente',{m:n('gm'),c:n('gc')}));
-const salvarJogador=async()=>feito(await db.from('jogadores').update({nome:$('jn').value,meteri:n('jm'),crescimento:n('jc'),mult_meteri:n('jmm'),mult_cresc:n('jmc'),chance:$('jch').value===''?null:n('jch')}).eq('id',$('alvo').value));
-const forcar=async()=>feito(await db.rpc('adm_colidir',{a:$('c1').value,b:$('c2').value}));
-iniciar();
+// Configuração pública do projeto. A chave publishable pode estar no frontend; nunca coloques aqui uma secret/service_role key.
+const SUPABASE_URL='https://zrhgfytzomjroswuqxhn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_9iikbqXLPB1mxJmE_L7ZGQ_5xjRyLlz';
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let session=null,state=null,refreshTimer=null,realtime=null;
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('pt-PT',{maximumFractionDigits:1}).format(Number(n)||0);
+function msg(id,t){$(id).textContent=t}function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3200)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(reg){$('loginForm').classList.toggle('hidden',reg);$('registerForm').classList.toggle('hidden',!reg);$('loginTab').className=reg?'btn2':'btn active';$('registerTab').className=reg?'btn active':'btn2';msg('authMsg','')}
+$('loginTab').onclick=()=>showTab(false);$('registerTab').onclick=()=>showTab(true);
+async function rpc(name,args={}){const {data,error}=await client.rpc(name,args);if(error)throw error;return data}
+$('registerForm').onsubmit=async e=>{e.preventDefault();const username=$('regName').value.trim(),email=$('regEmail').value.trim(),password=$('regPass').value,code=$('inviteCode').value.trim();if(username.length<2)return msg('authMsg','O nome precisa de pelo menos 2 caracteres.');if(password.length<8)return msg('authMsg','Usa uma palavra-passe com pelo menos 8 caracteres.');if(code)localStorage.setItem('nebula_pending_invite',code);msg('authMsg','A criar a conta…');try{const {data,error}=await client.auth.signUp({email,password,options:{data:{username}}});if(error)throw error;if(data.session){if(code){await rpc('redeem_invite',{p_code:code});msg('authMsg','Conta criada e convite aceite! A entrar…');await loadGame()}else{msg('authMsg','Conta criada sem convite. A conta fica pendente até ser promovida a ADMIN pelo SQL do README.');showTab(false)}}else{msg('authMsg',code?'Conta criada. Confirma o email e depois inicia sessão neste dispositivo para validar o convite.':'Conta criada sem convite. Confirma o email e depois promove a tua conta a ADMIN com o SQL do README.');showTab(false)}}catch(err){msg('authMsg',err.message||'Não foi possível criar a conta.')}};
+$('loginForm').onsubmit=async e=>{e.preventDefault();msg('authMsg','A autenticar…');try{const {data,error}=await client.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPass').value});if(error)throw error;session=data.session;const {data:profile,error:pe}=await client.from('profiles').select('approved').eq('id',session.user.id).single();if(pe)throw pe;if(!profile.approved){const code=localStorage.getItem('nebula_pending_invite');if(!code)throw new Error('Esta conta ainda não foi aprovada. Precisas de um convite válido. Se estás a configurar o jogo pela primeira vez, promove a tua conta a ADMIN com o SQL indicado no README.');await rpc('redeem_invite',{p_code:code});localStorage.removeItem('nebula_pending_invite')}await loadGame()}catch(err){msg('authMsg',err.message||'Falha no login.')}};
+$('logout').onclick=async()=>{if(refreshTimer)clearInterval(refreshTimer);if(realtime)client.removeChannel(realtime);await client.auth.signOut();session=null;state=null;$('game').classList.add('hidden');$('auth').classList.remove('hidden')};
+async function loadGame(){const {data}=await client.auth.getSession();session=data.session;if(!session)throw new Error('Sessão não encontrada.');state=await rpc('get_game_state');$('auth').classList.add('hidden');$('game').classList.remove('hidden');render();go('overview');try{const collision=await rpc('roll_nearby_event');if(collision?.triggered){toast(collision.title);state=await rpc('get_game_state');render()}}catch(e){console.warn('Evento próximo:',e.message)}if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(refresh,20000);if(realtime)client.removeChannel(realtime);realtime=client.channel('nebula-world').on('postgres_changes',{event:'*',schema:'public',table:'planets'},()=>refresh()).on('postgres_changes',{event:'*',schema:'public',table:'game_events'},()=>refresh()).subscribe()}
+async function refresh(){try{state=await rpc('get_game_state');render()}catch(e){console.error(e);if((e.message||'').includes('convite'))toast(e.message)}}
+function render(){if(!state)return;const p=state.planet,s=state.settings,me=state.profile;const growth=Number(p.growth)*Number(p.growth_boost)*Number(s.growth_multiplier);$('who').textContent=me.username+(me.role==='admin'?' • ADMIN':'');$('topMeteri').textContent=fmt(p.meteri);$('mStat').textContent=fmt(p.meteri);$('gStat').textContent=fmt(growth);$('lStat').textContent=p.level;$('sStat').textContent=fmt(p.stability)+'%';$('planetName').textContent=p.name;$('detailName').textContent=p.name;$('planetType').textContent=p.planet_type;$('planetFacts').textContent=`Massa ${fmt(p.mass)} • População ${fmt(p.population)} • Estabilidade ${fmt(p.stability)}% • Crescimento ${fmt(growth)}/h`;
+const ev=state.events||[];const eventHtml=ev.slice(0,8).map(x=>`<div class="event">✧ <b>${esc(x.title)}</b><small>${esc(x.description)} • ${esc(x.scope)} • ${new Date(x.created_at).toLocaleString('pt-PT')}</small></div>`).join('')||'<p class="muted small">Sem eventos. O universo está calmo.</p>';$('recentEvents').innerHTML=eventHtml;$('eventFeed').innerHTML=eventHtml;
+$('planetList').innerHTML=(state.planets||[]).map(x=>`<article class="planetcard"><div class="orb"></div><h3>${esc(x.name)}</h3><small>${esc(x.username)} • ${esc(x.planet_type)}<br>Nível ${x.level} • Posição ${fmt(x.x)}, ${fmt(x.y)}<br>Estabilidade ${fmt(x.stability)}%</small></article>`).join('')||'<p class="muted">Ainda não existem planetas.</p>';
+const isAdmin=me.role==='admin';$('adminNav').classList.toggle('hidden',!isAdmin);if(isAdmin){$('gm').value=s.meteri_multiplier;$('gg').value=s.growth_multiplier;$('collision').value=s.collision_chance;$('bonus').value=s.bonus_chance;$('target').innerHTML=(state.planets||[]).map(x=>`<option value="${x.owner_id}">${esc(x.username)} — ${esc(x.name)}</option>`).join('');ranges()}}
+const pages=['overview','planet','universe','events','admin'],titles={overview:'Visão geral',planet:'O meu planeta',universe:'Universo',events:'Eventos',admin:'Admin Control'};function go(page){if(page==='admin'&&state?.profile?.role!=='admin')return;pages.forEach(x=>$(x).classList.toggle('hidden',x!==page));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===page));$('pageTitle').textContent=titles[page];$('sectionLabel').textContent=page.toUpperCase()+' • NEBULA'}document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>go(n.dataset.page));
+function ranges(){[['gm','gmv','x'],['gg','ggv','x'],['collision','collisionV','%'],['bonus','bonusV','%'],['lm','lmv','x'],['lg','lgv','x']].forEach(([a,b,c])=>{$(a).oninput=()=>msg(b,$(a).value+c);msg(b,$(a).value+c)})}function adminOnly(){if(state?.profile?.role!=='admin'){toast('Acesso reservado ao ADMIN.');return false}return true}
+$('saveGlobal').onclick=async()=>{if(!adminOnly())return;try{await rpc('admin_update_settings',{p_meteri:+$('gm').value,p_growth:+$('gg').value,p_collision:+$('collision').value,p_bonus:+$('bonus').value});await refresh();msg('adminMsg','Definições globais atualizadas.')}catch(e){msg('adminMsg',e.message)}};
+$('saveChances').onclick=async()=>{if(!adminOnly())return;try{await rpc('admin_update_settings',{p_meteri:+$('gm').value,p_growth:+$('gg').value,p_collision:+$('collision').value,p_bonus:+$('bonus').value});await refresh();msg('adminMsg','Probabilidades guardadas.')}catch(e){msg('adminMsg',e.message)}};
+$('saveLocal').onclick=async()=>{if(!adminOnly())return;try{await rpc('admin_boost_player',{p_user:$('target').value,p_meteri:+$('lm').value,p_growth:+$('lg').value});msg('adminMsg','Boost individual aplicado.');toast('ADMIN ABUSE aplicado!')}catch(e){msg('adminMsg',e.message)}};
+$('launch').onclick=async()=>{if(!adminOnly())return;try{await rpc('admin_launch_event',{p_title:$('evName').value.trim(),p_description:$('evDesc').value.trim(),p_type:$('evType').value,p_scope:$('evScope').value});$('evName').value='';$('evDesc').value='';await refresh();msg('adminMsg','Evento lançado!')}catch(e){msg('adminMsg',e.message)}};
+$('makeInvite').onclick=async()=>{if(!adminOnly())return;try{const code=await rpc('create_invite');$('inviteResult').innerHTML=`<div class="invitebox"><div class="eyebrow">NOVO CÓDIGO</div><div class="code">${esc(code)}</div><button class="btn2" id="copyInvite" type="button">COPIAR CONVITE</button></div>`;$('copyInvite').onclick=()=>navigator.clipboard.writeText(code).then(()=>toast('Convite copiado!')).catch(()=>toast('Copia o código manualmente.'))}catch(e){msg('adminMsg',e.message)}};
+for(const [id,action] of [['double','double'],['reset','reset'],['gift','gift'],['forceCollision','collision']])$(id).onclick=async()=>{if(!adminOnly())return;try{await rpc('admin_quick_action',{p_action:action});await refresh();toast('Comando executado.')}catch(e){msg('adminMsg',e.message)}};
+document.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{try{await rpc('buy_upgrade',{p_upgrade:b.dataset.up});await refresh();toast('Melhoria comprada!')}catch(e){toast(e.message)}});
+client.auth.onAuthStateChange((_event,newSession)=>{session=newSession});
+(async()=>{if(SUPABASE_PUBLISHABLE_KEY.startsWith('COLOCA_')){msg('authMsg','Configuração pendente: coloca a tua chave publishable no início do ficheiro index.html.');return}const {data}=await client.auth.getSession();if(data.session){try{await loadGame()}catch(e){$('auth').classList.remove('hidden');msg('authMsg',e.message)}}})();
 </script></body></html>
